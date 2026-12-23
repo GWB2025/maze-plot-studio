@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze Plot Studio</title>
+<style>
+:root{color-scheme:light;--ink:#e7e9e5;--muted:#9dacb3;--panel:#172a35;--outline:#344651;--accent:#dbb572;--paper:#faf6e9;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0e202b;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;border-bottom:1px solid var(--outline);background:#11242e}.brand,.header-actions{display:flex;align-items:center;gap:13px}.logo{font-size:2rem;line-height:1;color:var(--accent);border:1px solid #61717a;border-radius:8px;padding:6px 9px}h1{font-size:1.35rem;margin:0;font-weight:620;letter-spacing:.015em}h2{margin:0 0 12px;font-size:1rem;font-weight:650}p{margin:3px 0;color:var(--muted);font-size:.82rem}.version{color:var(--muted);font:12px ui-monospace,monospace}.primary,.secondary,.file-button{padding:10px 14px;min-height:40px;border-radius:6px;border:1px solid var(--outline);font:inherit;font-size:.85rem;font-weight:550;cursor:pointer;white-space:nowrap}.primary{background:var(--accent);color:#15202a;border-color:var(--accent)}.secondary,.file-button{background:#213844;color:var(--ink)}button:hover,.file-button:hover{filter:brightness(1.13)}button:focus-visible,input:focus-visible,select:focus-visible,.file-button:focus-within{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1500px;margin:auto;gap:0}aside{background:var(--panel);border-right:1px solid var(--outline);padding:22px 22px 12px}section{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--outline)}section:last-child{border:0;margin-bottom:0}aside h2{color:var(--accent)}label{display:block;font-size:.81rem;font-weight:550;margin:13px 0 6px;color:#c6d0d4}input,select{font:inherit;font-size:.85rem;color:var(--ink);background:#0e202b;border:1px solid #415763;border-radius:5px;width:100%;padding:9px 10px;min-height:38px}input[type=range]{accent-color:var(--accent);padding:0;min-height:22px}input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;min-height:0;margin:0}.check{display:flex;align-items:center;gap:9px;cursor:pointer}output{float:right;color:var(--accent);font-variant-numeric:tabular-nums}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.presets{display:flex;gap:5px;margin-top:9px}.small{font-size:.75rem;padding:6px;min-height:30px}.workspace{min-width:0;padding:25px 30px}.worktop{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.worktop h2{font-size:1.2rem;margin:0}.preview-area{display:grid;place-items:center;min-height:340px;height:min(62vh,650px);padding:26px;background:radial-gradient(ellipse at center,#344954,#1d303c 70%);border:1px solid #415763;border-radius:10px;overflow:hidden}.paper{background:var(--paper);box-shadow:0 8px 36px #0008;display:flex;justify-content:center;align-items:center;max-width:100%;max-height:100%;height:100%;width:100%}.paper svg{width:100%;height:100%;display:block}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--outline);border-radius:8px;background:var(--panel);margin-top:12px;padding:12px 0}.metrics div{padding:0 14px;border-right:1px solid var(--outline)}.metrics div:last-child{border:0}.metrics span{display:block;font-size:.75rem;color:var(--muted)}.metrics strong{display:block;margin-top:4px;font-size:1.25rem;font-weight:550;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.status{min-height:20px;margin-top:8px;font-size:.78rem;color:var(--muted)}.status.warn{color:#ffd28a}.exportPanel{margin-top:18px;display:flex;flex-wrap:wrap;gap:13px;justify-content:space-between;align-items:center}.exportPanel h2{margin:0}.passButtons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dot{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%}.blue{background:#71a7c1}.orange{background:#d58a56}.file-button{margin:0;display:inline-grid;place-items:center;position:relative}.file-button input{opacity:0;position:absolute;inset:0;cursor:pointer}.passButtons .secondary{padding:9px 11px}footer{padding:12px 30px;color:var(--muted);font-size:.75rem;border-top:1px solid var(--outline);text-align:center}
+@media(max-width:800px){header{padding:14px;flex-wrap:wrap}main{grid-template-columns:1fr}aside{order:2;border-right:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:18px}.workspace{padding:16px}.preview-area{height: min(53vh,450px);min-height:260px;padding:14px}.metrics{grid-template-columns:repeat(2,1fr);row-gap:14px}.metrics div:nth-child(2){border:0}.header-actions{flex-wrap:wrap}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo" aria-hidden="true">▧</span><div><h1>Maze Plot Studio</h1><p>Procedural ink on paper</p></div></div><div class="header-actions"><span class="version">v0.1</span><button id="randomSeed" class="secondary">New seed ↗</button><button id="exportAll" class="primary">Download SVG ↓</button></div></header>
+<main>
+<aside aria-label="Maze controls">
+<section><h2>Maze construction</h2>
+<label for="seed">Seed</label><input id="seed" type="text" maxlength="120" value="20261223">
+<label for="algorithm">Algorithm</label><select id="algorithm"><option value="depth-first">Depth-first · long winding paths</option><option value="prim">Randomised Prim · branching</option></select>
+<div class="pair"><div><label for="cols">Columns</label><input id="cols" type="number" min="4" max="45"></div><div><label for="rows">Rows</label><input id="rows" type="number" min="4" max="45"></div></div>
+<label for="braid">Loops <output id="braidOut"></output></label><input type="range" id="braid" min="0" max="100" step="5">
+</section>
+<section><h2>Drawing style</h2>
+<label for="style">Wall treatment</label><select id="style"><option value="classic">Classic single-line</option><option value="architectural">Architectural outline</option><option value="hatched">Architectural hatching</option></select>
+<label for="wallRatio">Wall proportion <output id="wallRatioOut"></output></label><input type="range" id="wallRatio" min=".12" max=".42" step=".01">
+<label for="hatchSpacing">Hatch spacing <output id="hatchSpacingOut"></output></label><input type="range" id="hatchSpacing" min=".4" max="3" step=".1">
+<label class="check"><input type="checkbox" id="route"> Include solution route</label>
+<label class="check"><input type="checkbox" id="multiPen"> Two-pen colour separation</label>
+</section>
+<section><h2>Paper &amp; pen</h2>
+<div class="pair"><div><label for="paper">Paper</label><select id="paper"><option>A6</option><option>A5</option><option>A4</option><option value="index">6 × 4 in</option></select></div><div><label for="orientation">Orientation</label><select id="orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div></div>
+<div class="pair"><div><label for="margin">Margin (mm)</label><input type="number" min="2" max="20" step=".5" id="margin"></div><div><label for="nib">Pen width (mm)</label><input type="number" min=".1" max=".9" step=".01" id="nib"></div></div>
+<div class="presets"><button class="small secondary nib-preset" data-width=".36">EF 0.36</button><button class="small secondary nib-preset" data-width=".46">F 0.46</button><button class="small secondary nib-preset" data-width=".56">M 0.56</button></div>
+</section>
+</aside>
+<div class="workspace">
+<div class="worktop"><div><h2>Plot preview</h2><p id="paperInfo"></p></div><button id="animate" class="secondary">▶ Trace route</button></div>
+<div class="preview-area" id="previewArea"><div class="paper" id="paperView" aria-label="Generated maze preview"></div></div>
+<div class="status" id="warning" role="status"></div>
+<div class="metrics"><div><span>Paths</span><strong id="pathMetric"></strong></div><div><span>Pen down</span><strong id="lengthMetric"></strong></div><div><span>Cell pitch</span><strong id="pitchMetric"></strong></div><div><span>Solution</span><strong id="routeMetric"></strong></div></div>
+<div class="exportPanel"><div><h2>Pen passes</h2><p>Separate files for manual pen changes.</p></div><div class="passButtons"><button class="secondary" id="exportWalls"><span class="dot blue"></span>Walls SVG</button><button class="secondary" id="exportRoute"><span class="dot orange"></span>Route SVG</button><button class="secondary" id="saveSettings">Save settings</button><label class="file-button secondary">Load settings<input id="loadSettings" type="file" accept=".json,application/json"></label></div></div>
+</div>
+</main>
+<footer>Maze Plot Studio · Original generated geometry · SVG dimensions in millimetres</footer>
+<script type="module">
+// Original, deterministic rectangular maze generator and physical vector renderer.
+const defaults=Object.freeze({
+  seed:'20261223',cols:16,rows:11,algorithm:'depth-first',braid:0,
+  style:'architectural',wallRatio:0.24,hatchSpacing:0.9,paper:'A6',
+  orientation:'landscape',margin:5,nib:0.36,route:true,multiPen:true
+});
+const sizes={A4:[210,297],A5:[148,210],A6:[105,148],index:[101.6,152.4]};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const n=(v,d,a,b)=>Number.isFinite(Number(v))&&v!==''&&v!==null?clamp(Number(v),a,b):d;
+const pick=(v,options,d)=>options.includes(v)?v:d;
+function normaliseSettings(s={}){
+  return {
+    seed:String(s.seed??defaults.seed).slice(0,120),
+    cols:Math.round(n(s.cols,defaults.cols,4,45)),
+    rows:Math.round(n(s.rows,defaults.rows,4,45)),
+    algorithm:pick(s.algorithm,['depth-first','prim'],defaults.algorithm),
+    braid:n(s.braid,defaults.braid,0,100),
+    style:pick(s.style,['classic','architectural','hatched'],defaults.style),
+    wallRatio:n(s.wallRatio,defaults.wallRatio,.12,.42),
+    hatchSpacing:n(s.hatchSpacing,defaults.hatchSpacing,.4,3),
+    paper:pick(s.paper,Object.keys(sizes),defaults.paper),
+    orientation:pick(s.orientation,['portrait','landscape'],defaults.orientation),
+    margin:n(s.margin,defaults.margin,2,20),
+    nib:n(s.nib,defaults.nib,.1,.9),
+    route:typeof s.route==='boolean'?s.route:defaults.route,
+    multiPen:typeof s.multiPen==='boolean'?s.multiPen:defaults.multiPen
+  };
+}
+function random(seed){
+  let state=2166136261;
+  for(const ch of seed){state=Math.imul(state^ch.codePointAt(0),16777619);}
+  return ()=>{state=(state+0x6D2B79F5)|0;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
+}
+function neighbours(i,cols,rows){
+  const x=i%cols,y=Math.floor(i/cols),out=[];
+  if(x>0)out.push(i-1);if(x<cols-1)out.push(i+1);
+  if(y>0)out.push(i-cols);if(y<rows-1)out.push(i+cols);
+  return out;
+}
+function generateMaze(settings={}){
+  const s=normaliseSettings(settings),{cols,rows}=s, count=cols*rows, rng=random(s.seed);
+  const cells=Array.from({length:count},()=>[]),visited=new Uint8Array(count);
+  const choose=a=>a[Math.floor(rng()*a.length)];
+  const connect=(i,j)=>{cells[i].push(j);cells[j].push(i);};
+  visited[0]=1;
+  if(s.algorithm==='depth-first'){
+    const stack=[0];
+    while(stack.length){
+      const i=stack.at(-1), choices=neighbours(i,cols,rows).filter(j=>!visited[j]);
+      if(!choices.length){stack.pop();continue;}
+      const j=choose(choices);connect(i,j);visited[j]=1;stack.push(j);
+    }
+  }else{
+    const frontier=[];
+    const add=i=>{for(const j of neighbours(i,cols,rows))if(!visited[j])frontier.push([i,j]);};
+    add(0);
+    while(frontier.length){
+      const k=Math.floor(rng()*frontier.length), [i,j]=frontier[k];
+      frontier[k]=frontier.at(-1);frontier.pop();
+      if(visited[j])continue;
+      connect(i,j);visited[j]=1;add(j);
+    }
+  }
+  for(let i=0;i<count;i++){
+    if(cells[i].length!==1||rng()*100>=s.braid)continue;
+    const choices=neighbours(i,cols,rows).filter(j=>!cells[i].includes(j));
+    if(choices.length)connect(i,choose(choices));
+  }
+  return {cols,rows,cells,seed:s.seed,algorithm:s.algorithm};
+}
+function solveMaze(maze,start=0,end=maze.cells.length-1){
+  const parent=new Int32Array(maze.cells.length).fill(-1),queue=[start];parent[start]=start;
+  for(let k=0;k<queue.length;k++){
+    const i=queue[k];if(i===end)break;
+    for(const j of maze.cells[i])if(parent[j]===-1){parent[j]=i;queue.push(j);}
+  }
+  if(parent[end]===-1)return [];
+  const path=[end];while(path.at(-1)!==start)path.push(parent[path.at(-1)]);
+  return path.reverse();
+}
+function layoutMaze(settings={}){
+  const s=normaliseSettings(settings),a=sizes[s.paper];
+  const [width,height]=s.orientation==='landscape'?[a[1],a[0]]:a;
+  const room=s.margin+s.nib/2+.15, extra=s.style==='classic'?0:s.wallRatio;
+  const pitch=Math.min((width-2*room)/(s.cols+extra),(height-2*room)/(s.rows+extra));
+  return {width,height,pitch,x:(width-s.cols*pitch)/2,y:(height-s.rows*pitch)/2,
+    cols:s.cols,rows:s.rows,wallThickness:pitch*s.wallRatio};
+}
+function edgeGrid(maze){
+  const {cols:c,rows:r,cells}=maze, grid=Array.from({length:2*r+1},()=>Array(2*c+1).fill(false));
+  for(let y=0;y<=r;y++)for(let x=0;x<c;x++){
+    const wall=y===0||y===r||!cells[(y-1)*c+x].includes(y*c+x);
+    grid[y*2][x*2+1]=wall;
+  }
+  for(let y=0;y<r;y++)for(let x=0;x<=c;x++){
+    const wall=x===0||x===c||!cells[y*c+x-1].includes(y*c+x);
+    grid[y*2+1][x*2]=wall&&!((x===0&&y===0)||(x===c&&y===r-1));
+  }
+  for(let y=0;y<=2*r;y+=2)for(let x=0;x<=2*c;x+=2){
+    grid[y][x]=Boolean(grid[y]?.[x-1]||grid[y]?.[x+1]||grid[y-1]?.[x]||grid[y+1]?.[x]);
+  }
+  return grid;
+}
+const rnd=x=>Number(x.toFixed(4));
+function mergeAxis(segments){
+  const groups=new Map();
+  for(const [[x,y],[u,v]] of segments){
+    const horizontal=y===v, fixed=rnd(horizontal?y:x), key=(horizontal?'h':'v')+fixed;
+    const a=horizontal?x:y,b=horizontal?u:v;
+    if(!groups.has(key))groups.set(key,{horizontal,fixed,intervals:[]});
+    groups.get(key).intervals.push([Math.min(a,b),Math.max(a,b)]);
+  }
+  const paths=[];
+  for(const {horizontal,fixed,intervals} of groups.values()){
+    intervals.sort((a,b)=>a[0]-b[0]);
+    let [lo,hi]=intervals[0];
+    const add=()=>paths.push(horizontal?[[lo,fixed],[hi,fixed]]:[[fixed,lo],[fixed,hi]]);
+    for(const [a,b] of intervals.slice(1)){
+      if(a<=hi+1e-7)hi=Math.max(hi,b);else{add();lo=a;hi=b;}
+    }add();
+  }return paths;
+}
+function classicWalls(grid,l){
+  const seg=[],{pitch:p,x,y}=l;
+  for(let j=0;j<grid.length;j++)for(let i=0;i<grid[j].length;i++){
+    if(!grid[j][i])continue;
+    if(j%2===0&&i%2===1)seg.push([[x+(i-1)*p/2,y+j*p/2],[x+(i+1)*p/2,y+j*p/2]]);
+    if(j%2===1&&i%2===0)seg.push([[x+i*p/2,y+(j-1)*p/2],[x+i*p/2,y+(j+1)*p/2]]);
+  }return mergeAxis(seg);
+}
+function coordinates(count,start,p,t){
+  const a=[];for(let i=0;i<=count;i++)a.push(start+i*p-t/2,start+i*p+t/2);return a;
+}
+// Join collinear hatch fragments across shared wall-tile boundaries.
+function mergeHatch(segments){
+  const groups=new Map();
+  for(const [[x,y],[u]] of segments){
+    const c=rnd(y-x);
+    if(!groups.has(c))groups.set(c,[]);
+    groups.get(c).push([x,u]);
+  }
+  const paths=[];
+  for(const [c,intervals] of groups){
+    intervals.sort((a,b)=>a[0]-b[0]);
+    let [lo,hi]=intervals[0];
+    const add=()=>paths.push([[lo,lo+c],[hi,hi+c]]);
+    for(const [a,b] of intervals.slice(1)){
+      if(a<=hi+1e-6)hi=Math.max(hi,b);else{add();lo=a;hi=b;}
+    }add();
+  }
+  return paths;
+}
+function doubleWalls(grid,l,s){
+  const xs=coordinates(l.cols,l.x,l.pitch,l.wallThickness),ys=coordinates(l.rows,l.y,l.pitch,l.wallThickness);
+  const seg=[],hatch=[];
+  const spacing=Math.max(s.hatchSpacing,s.nib*1.5)*Math.SQRT2;
+  for(let j=0;j<grid.length;j++)for(let i=0;i<grid[j].length;i++){
+    if(!grid[j][i])continue;
+    const a=xs[i],b=xs[i+1],c=ys[j],d=ys[j+1];
+    if(!grid[j-1]?.[i])seg.push([[a,c],[b,c]]);
+    if(!grid[j+1]?.[i])seg.push([[a,d],[b,d]]);
+    if(!grid[j][i-1])seg.push([[a,c],[a,d]]);
+    if(!grid[j][i+1])seg.push([[b,c],[b,d]]);
+    if(s.style==='hatched')for(let k=Math.ceil((c-b)/spacing);k<=(d-a)/spacing;k++){
+      const off=k*spacing,lo=Math.max(a,c-off),hi=Math.min(b,d-off);
+      if(hi-lo>1e-6)hatch.push([[lo,lo+off],[hi,hi+off]]);
+    }
+  }
+  return {walls:mergeAxis(seg),hatch:mergeHatch(hatch)};
+}
+function routePath(maze,l,s){
+  const p=solveMaze(maze).map(i=>[l.x+(i%l.cols+.5)*l.pitch,l.y+(Math.floor(i/l.cols)+.5)*l.pitch]);
+  const half=s.style==='classic'?0:l.wallThickness/2;
+  return [[l.x-half,p[0][1]],...p,[l.x+l.cols*l.pitch+half,p.at(-1)[1]]];
+}
+function measure(paths){
+  let length=0,travel=0,prev=null;
+  for(const p of paths){
+    if(prev)travel+=Math.hypot(p[0][0]-prev[0],p[0][1]-prev[1]);
+    for(let i=1;i<p.length;i++)length+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+    prev=p.at(-1);
+  }return {length,travel};
+}
+function buildPlot(settings={}){
+  const s=normaliseSettings(settings),maze=generateMaze(s),layout=layoutMaze(s),grid=edgeGrid(maze);
+  const {walls,hatch}=s.style==='classic'?{walls:classicWalls(grid,layout),hatch:[]}:doubleWalls(grid,layout,s);
+  const ink=s.multiPen?'#224a63':'#202728',layers=[{id:'walls',colour:ink,paths:[...walls,...hatch]}];
+  const route=routePath(maze,layout,s);
+  if(s.route)layers.push({id:'route',colour:s.multiPen?'#b75b36':ink,paths:[route]});
+  const metrics=layers.map(l=>measure(l.paths));
+  return {settings:s,layout,maze,layers,route,stats:{
+    paths:layers.reduce((n,l)=>n+l.paths.length,0),penDown:metrics.reduce((n,m)=>n+m.length,0),
+    penUp:metrics.reduce((n,m)=>n+m.travel,0),routeCells:solveMaze(maze).length,
+    minimumGap:s.style==='classic'?layout.pitch-s.nib:Math.min(layout.wallThickness-s.nib,layout.pitch-layout.wallThickness-s.nib)
+  }};
+}
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pathData=p=>p.map(([x,y],i)=>(i?'L':'M')+rnd(x)+' '+rnd(y)).join(' ');
+function exportSvg(plot,pass='all'){
+  const {layout:l,settings:s}=plot,layers=plot.layers.filter(g=>pass==='all'||g.id===pass);
+  const metadata=esc(JSON.stringify({app:'Maze Plot Studio',version:'0.1.0',settings:s,pass}));
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+l.width+'mm" height="'+l.height+'mm" viewBox="0 0 '+l.width+' '+l.height+'">\n<metadata>'+metadata+'</metadata>\n'+
+     layers.map(g=>'<g id="'+g.id+'" inkscape:groupmode="layer" inkscape:label="'+g.id+'" fill="none" stroke="'+g.colour+'" stroke-width="'+s.nib+'" stroke-linecap="round" stroke-linejoin="round">\n'+g.paths.map(p=>'<path d="'+pathData(p)+'"/>').join('\n')+'\n</g>').join('\n')+'\n</svg>';
+}
+
+const $=id=>document.getElementById(id);
+const keys=Object.keys(defaults);
+let settings={...defaults},plot,animation;
+const read=()=>Object.fromEntries(keys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]));
+function write(s){for(const k of keys){if($(k).type==='checkbox')$(k).checked=s[k];else $(k).value=s[k];}}
+function fitPaper(){
+  if(!plot)return;
+  const box=$('previewArea'),cs=getComputedStyle(box);
+  const w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const h=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const r=plot.layout.width/plot.layout.height;
+  const fw=Math.min(w,h*r);
+  Object.assign($('paperView').style,{width:fw+'px',height:fw/r+'px'});
+}
+function render(){
+  if(animation)animation.cancel();animation=null;
+  settings=normaliseSettings(read());
+  plot=buildPlot(settings);
+  $('paperView').innerHTML=exportSvg(plot);
+  $('paperInfo').textContent=settings.paper+' · '+plot.layout.width+' × '+plot.layout.height+' mm · '+settings.nib.toFixed(2)+' mm nib';
+  $('braidOut').textContent=settings.braid+'%';
+  $('wallRatioOut').textContent=Math.round(settings.wallRatio*100)+'%';
+  $('hatchSpacingOut').textContent=settings.hatchSpacing.toFixed(1)+' mm';
+  $('wallRatio').disabled=settings.style==='classic';
+  $('hatchSpacing').disabled=settings.style!=='hatched';
+  $('pathMetric').textContent=plot.stats.paths.toLocaleString('en-GB');
+  $('lengthMetric').textContent=(plot.stats.penDown/1000).toFixed(2)+' m';
+  $('pitchMetric').textContent=plot.layout.pitch.toFixed(2)+' mm';
+  $('routeMetric').textContent=plot.stats.routeCells+' cells';
+  $('exportRoute').disabled=!settings.route;
+  $('animate').textContent='▶ Trace route';
+  const warn=plot.stats.minimumGap<settings.nib*.5||plot.stats.paths>2000;
+  $('warning').className='status'+(warn?' warn':'');
+  $('warning').textContent=plot.stats.minimumGap<settings.nib*.5?'Fine features may merge with this nib. Try fewer cells, a finer pen or larger paper.':plot.stats.paths>2000?'Complex plot: consider fewer cells or wider hatch spacing.':'Plot-ready vectors · '+(plot.stats.penUp/1000).toFixed(2)+' m estimated pen-up travel (excludes homing)';
+  fitPaper();
+}
+function download(content,name,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+const basename=()=>('Maze-'+settings.seed.replace(/[^a-z0-9_-]/gi,'_').slice(0,50)+'-'+settings.paper+'-'+settings.style);
+function saveSvg(pass){download(exportSvg(plot,pass),basename()+(pass==='all'?'':'-'+pass)+'.svg','image/svg+xml');}
+$('exportAll').onclick=()=>saveSvg('all');$('exportWalls').onclick=()=>saveSvg('walls');$('exportRoute').onclick=()=>saveSvg('route');
+$('randomSeed').onclick=()=>{$('seed').value=String(Math.floor(Math.random()*1e9));render();};
+$('saveSettings').onclick=()=>download(JSON.stringify({app:'Maze Plot Studio',version:'0.1.0',settings},null,2),basename()+'.json','application/json');
+$('loadSettings').onchange=async e=>{
+  try{
+    const f=e.target.files[0];if(!f)return;
+    const data=JSON.parse(await f.text());if(data.app!=='Maze Plot Studio'||!data.settings||typeof data.settings!=='object')throw Error('Choose a Maze Plot Studio settings file.');
+    write(normaliseSettings(data.settings));render();
+  }catch(err){$('warning').className='status warn';$('warning').textContent=err.message;}finally{e.target.value='';}
+};
+$('animate').onclick=()=>{
+  if(animation){animation.cancel();animation=null;$('animate').textContent='▶ Trace route';render();return;}
+  const svg=$('paperView').querySelector('svg'), old=svg.querySelector('#route');
+  if(old)old.setAttribute('visibility','hidden');
+  const trace=document.createElementNS('http://www.w3.org/2000/svg','path');
+  trace.setAttribute('d',pathData(plot.route));trace.setAttribute('fill','none');trace.setAttribute('stroke','#b75b36');
+  trace.setAttribute('stroke-width',settings.nib);trace.setAttribute('stroke-linecap','round');trace.setAttribute('stroke-linejoin','round');svg.append(trace);
+  const len=trace.getTotalLength();trace.style.strokeDasharray=len;trace.style.strokeDashoffset=len;
+  animation=trace.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:Math.min(16000,Math.max(2500,plot.stats.routeCells*60)),fill:'forwards',easing:'linear'});
+  $('animate').textContent='■ Stop trace';
+  animation.onfinish=()=>{animation=null;trace.remove();if(old)old.removeAttribute('visibility');$('animate').textContent='▶ Trace route';};
+};
+for(const k of keys)$(k).addEventListener('input',render);
+document.querySelectorAll('.nib-preset').forEach(b=>b.onclick=()=>{$('nib').value=b.dataset.width;render();});
+new ResizeObserver(fitPaper).observe($('previewArea'));
+write(settings);render();
+
+</script>
+</body></html>
