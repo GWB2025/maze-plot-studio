@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze Plot Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><span class="logo" aria-hidden="true">▧</span><div><h1>Maze Plot Studio</h1><p>Procedural ink on paper</p></div></div><div class="header-actions"><span class="version">v0.1</span><button id="randomSeed" class="secondary">New seed ↗</button><button id="exportAll" class="primary">Download SVG ↓</button></div></header>
+<main>
+<aside aria-label="Maze controls">
+<section><h2>Maze construction</h2>
+<label for="seed">Seed</label><input id="seed" type="text" maxlength="120" value="20261223">
+<label for="algorithm">Algorithm</label><select id="algorithm"><option value="depth-first">Depth-first · long winding paths</option><option value="prim">Randomised Prim · branching</option></select>
+<div class="pair"><div><label for="cols">Columns</label><input id="cols" type="number" min="4" max="45"></div><div><label for="rows">Rows</label><input id="rows" type="number" min="4" max="45"></div></div>
+<label for="braid">Loops <output id="braidOut"></output></label><input type="range" id="braid" min="0" max="100" step="5">
+</section>
+<section><h2>Drawing style</h2>
+<label for="style">Wall treatment</label><select id="style"><option value="classic">Classic single-line</option><option value="architectural">Architectural outline</option><option value="hatched">Architectural hatching</option></select>
+<label for="wallRatio">Wall proportion <output id="wallRatioOut"></output></label><input type="range" id="wallRatio" min=".12" max=".42" step=".01">
+<label for="hatchSpacing">Hatch spacing <output id="hatchSpacingOut"></output></label><input type="range" id="hatchSpacing" min=".4" max="3" step=".1">
+<label class="check"><input type="checkbox" id="route"> Include solution route</label>
+<label class="check"><input type="checkbox" id="multiPen"> Two-pen colour separation</label>
+</section>
+<section><h2>Paper &amp; pen</h2>
+<div class="pair"><div><label for="paper">Paper</label><select id="paper"><option>A6</option><option>A5</option><option>A4</option><option value="index">6 × 4 in</option></select></div><div><label for="orientation">Orientation</label><select id="orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div></div>
+<div class="pair"><div><label for="margin">Margin (mm)</label><input type="number" min="2" max="20" step=".5" id="margin"></div><div><label for="nib">Pen width (mm)</label><input type="number" min=".1" max=".9" step=".01" id="nib"></div></div>
+<div class="presets"><button class="small secondary nib-preset" data-width=".36">EF 0.36</button><button class="small secondary nib-preset" data-width=".46">F 0.46</button><button class="small secondary nib-preset" data-width=".56">M 0.56</button></div>
+</section>
+</aside>
+<div class="workspace">
+<div class="worktop"><div><h2>Plot preview</h2><p id="paperInfo"></p></div><button id="animate" class="secondary">▶ Trace route</button></div>
+<div class="preview-area" id="previewArea"><div class="paper" id="paperView" aria-label="Generated maze preview"></div></div>
+<div class="status" id="warning" role="status"></div>
+<div class="metrics"><div><span>Paths</span><strong id="pathMetric"></strong></div><div><span>Pen down</span><strong id="lengthMetric"></strong></div><div><span>Cell pitch</span><strong id="pitchMetric"></strong></div><div><span>Solution</span><strong id="routeMetric"></strong></div></div>
+<div class="exportPanel"><div><h2>Pen passes</h2><p>Separate files for manual pen changes.</p></div><div class="passButtons"><button class="secondary" id="exportWalls"><span class="dot blue"></span>Walls SVG</button><button class="secondary" id="exportRoute"><span class="dot orange"></span>Route SVG</button><button class="secondary" id="saveSettings">Save settings</button><label class="file-button secondary">Load settings<input id="loadSettings" type="file" accept=".json,application/json"></label></div></div>
+</div>
+</main>
+<footer>Maze Plot Studio · Original generated geometry · SVG dimensions in millimetres</footer>
+<script type="module" src="app.js"></script>
+</body></html>
